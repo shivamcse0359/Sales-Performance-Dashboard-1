@@ -23,6 +23,10 @@ def main(system):
         totals=read('oracle_totals.csv').iloc[0]
         checks['row_count']=int(totals.row_count)==len(data)
         checks['total_sales']=near(totals.total_sales,data.sales_amount.sum())
+        monthly=read('oracle_monthly.csv').set_index('month')
+        expected_months=data.groupby(data.order_date.str[:7]).sales_amount.sum()
+        checks['monthly_keys']=set(monthly.index)==set(expected_months.index)
+        checks['monthly_values']=all(near(monthly.loc[k,'total_sales'],v) for k,v in expected_months.items())
         for key,file in [('region','oracle_return_regions.csv'),('product_category','oracle_return_categories.csv')]:
             actual=read(file).set_index(key)
             expected=data.assign(returned=data.return_flag.eq('Y').astype(int),returned_order_sales=data.sales_amount.where(data.return_flag.eq('Y'),0)).groupby(key).agg(orders=('order_id','nunique'),returned_orders=('returned','sum'),returned_order_sales=('returned_order_sales','sum'))

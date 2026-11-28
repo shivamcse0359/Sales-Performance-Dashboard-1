@@ -28,3 +28,16 @@ def test_required_columns_are_enforced():
         assert "product_name" in str(exc)
     else:
         raise AssertionError("Expected missing column error")
+
+
+def test_explicit_source_date_formats_do_not_swap_iso_month_and_day():
+    dates = ["2024-01-02", "2024-02-01", "02/09/2024", "August 17, 2024"]
+    rows = []
+    for index, date in enumerate(dates):
+        row = sample().iloc[0].to_dict()
+        row.update(order_id=f"DATE{index}", order_date=date)
+        rows.append(row)
+    clean, _ = clean_sales(pd.DataFrame(rows))
+    actual = clean.set_index("order_id").order_date.dt.strftime("%Y-%m-%d").to_dict()
+    assert actual == {"DATE0": "2024-01-02", "DATE1": "2024-02-01",
+                      "DATE2": "2024-09-02", "DATE3": "2024-08-17"}
