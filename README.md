@@ -11,7 +11,7 @@ MarginScope extends the Sales Performance Dashboard with return-cohort analysis,
 1. Extract the complete ZIP.
 2. Install Python 3.10 or newer. Double-click run_project.bat. It fetches the public source CSV, installs requirements and rebuilds the outputs.
 3. Open MarginScope.html in a browser. The included dashboard already contains prepared data and works offline.
-4. For Power BI, open powerbi/MarginScope.pbip, select Refresh, inspect both pages and save as MarginScope.pbix. Power BI Desktop is required for the genuine PBIX export.
+4. For Power BI, open the included powerbi/MarginScope.pbix. To rebuild it, open MarginScope.pbip, select Refresh and save as MarginScope.pbix.
 5. For Oracle, follow oracle/00_RUN_ORDER.md, then execute oracle/08_returns_analysis.sql. Save the Oracle comparison CSVs and run python src/07_reconcile.py.
 
 Manual rebuild after the raw CSV is available uses python run.py. Execute python -m pytest -q for the cleaning tests.
@@ -35,6 +35,6 @@ The source is the synthetic Kaggle Retail Sales Dataset by satyakidas07, downloa
 
 ## Verification
 
-See reports/shubho_validation.json for checks from this version. Python and SQLite are run locally. Native Oracle execution and Power BI Desktop runtime results for this version remain pending. Repository evidence from another version is excluded from its current-run validation.
+See reports/shubho_validation.json for checks from this version. Python and SQLite are run locally. Oracle and Power BI Desktop native checks passed on GitHub hosted runners. The included MarginScope.pbix was saved by Power BI Desktop. CSV, Oracle and PBIX row counts and sales match. DAX results were also checked under regional, combined category/year and returned-order filters. Evidence is in reports/native_oracle_verification.json, reports/native_powerbi_verification.json and reports/reconciliation.json.
 
 The original repository URL above records code provenance.

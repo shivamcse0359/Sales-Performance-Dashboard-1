@@ -11,10 +11,13 @@
     "product_order_drill": true,
     "reset": true,
     "mobile_width": true,
-    "no_browser_errors": true
+    "no_browser_errors": true,
+    "native_oracle": true,
+    "native_powerbi": true,
+    "three_way_reconciliation": true
   },
-  "oracle_native": "PENDING for this version",
-  "power_bi_desktop": "PENDING",
+  "oracle_native": "PASS",
+  "power_bi_desktop": "PASS",
   "summary": {
     "orders": 4066,
     "total_sales": 231163547.02,

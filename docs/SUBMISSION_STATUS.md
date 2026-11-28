@@ -1,5 +1,5 @@
-# MarginScope status
+# MarginScope verification
 
-Shubho Sarkar | Roll No. 2500320101149
+Shubho Sarkar | 2500320101149
 
-Python, SQLite and browser checks passed. The Power BI project defines two pages. Native Oracle and Power BI Desktop runtime checks are pending. See reports/shubho_validation.json and submission/.
+Python, SQLite, browser, Oracle and Power BI Desktop checks passed. The genuine PBIX, native DAX exports and Oracle result CSVs are included. Sales reconcile at 231,163,547.02 across 4,066 orders with 0.00% variance. See reports/reconciliation.json.

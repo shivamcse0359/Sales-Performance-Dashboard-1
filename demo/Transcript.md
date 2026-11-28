@@ -6,4 +6,4 @@ Select South to review the same sales and return measures for that region. Regio
 
 Combine South, Electronics, twenty twenty-four and returned orders. The top products and monthly sales now describe that cohort. Returned-order sales represent the recorded value of those orders. Refund amounts require separate data.
 
-Select a product to inspect its underlying orders. The receipt table preserves order identifiers, dates, sales and return flags. Reset filters restores the full sample. Python and SQLite checks passed. Power BI Desktop and native Oracle checks for this extension remain pending.
+Select a product to inspect its orders. Reset restores the full sample. Python, SQLite, Oracle and Power BI Desktop checks now pass. The genuine PBIX is included. All three tools match four thousand and sixty-six orders and two hundred and thirty-one million, one hundred and sixty-three thousand, five hundred and forty-seven point zero two in sales. Monthly and top product values match, with zero point zero zero percent sales variance.

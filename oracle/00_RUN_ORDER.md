@@ -16,4 +16,4 @@ Prerequisites: Oracle Database access and SQL*Loader (sqlldr) installed. Run com
 Notes:
 - sales_staging.ctl uses the cleaned CSV column order and skips its header.
 - For a full reload, use a fresh schema or clear staging/fact/dimension tables in dependency order.
-- Native Oracle checks for the MarginScope extension are pending. The expected Python reference is 4,066 rows and 231,163,547.02 sales. Execute 08_returns_analysis.sql after the base pipeline.
+- Native Oracle checks for the MarginScope extension passed. The expected Python reference is 4,066 rows and 231,163,547.02 sales. Execute 08_returns_analysis.sql after the base pipeline.
