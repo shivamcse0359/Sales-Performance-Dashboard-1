@@ -1,0 +1,23 @@
+{
+  "source_rows": 4310,
+  "source_columns": 21,
+  "fully_empty_rows_removed": 30,
+  "missing_or_duplicate_order_rows_removed": 80,
+  "missing_core_metric_or_date_rows_removed": 108,
+  "invalid_quantity_rows_removed": 26,
+  "invalid_sales_or_price_rows_removed": 0,
+  "clean_rows": 4066,
+  "rows_removed_total": 244,
+  "clean_date_min": "2020-01-01",
+  "clean_date_max": "2024-12-30",
+  "total_sales": 231163547.02,
+  "total_profit": 42763505.14,
+  "total_orders": 4066,
+  "units_sold": 22373,
+  "remaining_nulls": {
+    "age": 121,
+    "discount_pct": 134,
+    "customer_satisfaction": 334,
+    "days_to_ship": 93
+  }
+}

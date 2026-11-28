@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.DS_Store
+data/raw/*.csv
+data/clean/*.csv
+data/sales.db
+reports/charts/*.png
+reports/kpis.json
+!data/raw/.gitkeep
+!data/clean/.gitkeep
+!reports/charts/.gitkeep

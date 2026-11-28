@@ -1,0 +1,37 @@
+-- Create these calculated tables in Power BI Desktop after importing Fact Sales.
+Dim Date =
+ADDCOLUMNS(
+    CALENDAR(MIN('Fact Sales'[order_date]), MAX('Fact Sales'[order_date])),
+    "full_date", [Date],
+    "date_key", VALUE(FORMAT([Date], "yyyymmdd")),
+    "year_num", YEAR([Date]),
+    "quarter_num", QUARTER([Date]),
+    "month_num", MONTH([Date]),
+    "month_name", FORMAT([Date], "MMMM")
+)
+
+Dim Product =
+DISTINCT(SELECTCOLUMNS('Fact Sales',
+    "product_id", 'Fact Sales'[product_id],
+    "product_name", 'Fact Sales'[product_name],
+    "category", 'Fact Sales'[product_category],
+    "product_label", 'Fact Sales'[product_category] & " - " & 'Fact Sales'[product_name]
+))
+
+Dim Region =
+DISTINCT(SELECTCOLUMNS('Fact Sales', "region_name", 'Fact Sales'[region]))
+
+Dim Customer =
+SUMMARIZE('Fact Sales',
+    'Fact Sales'[customer_id],
+    "customer_name", MAX('Fact Sales'[customer_name]),
+    "age", MAX('Fact Sales'[age]),
+    "gender", MAX('Fact Sales'[gender]),
+    "city", MAX('Fact Sales'[city])
+)
+
+-- Create one-to-many relationships:
+-- Dim Date[date_key] -> Fact Sales[date_key]
+-- Dim Product[product_id] -> Fact Sales[product_id]
+-- Dim Region[region_name] -> Fact Sales[region]
+-- Dim Customer[customer_id] -> Fact Sales[customer_id]

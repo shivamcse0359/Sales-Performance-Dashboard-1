@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarginScope | Returns and profitability</title>
+<style>
+:root{--ink:#28231d;--muted:#746c62;--paper:#f5f1e8;--accent:#965737;--green:#416852;--line:#dcd5c8}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 'Segoe UI',Arial,sans-serif}main{max-width:1380px;margin:auto;padding:32px}header{display:flex;justify-content:space-between;align-items:center;gap:20px}h1{font-family:Georgia,serif;font-size:43px;margin:0;letter-spacing:-1.5px;font-weight:normal}h2{font-family:Georgia,serif;font-weight:normal;font-size:23px;margin:0 0 15px}p{margin:5px 0;color:var(--muted)}.owner{text-align:right;font-size:13px}.filters{display:flex;gap:15px;padding:20px 0;border-bottom:1px solid var(--line);margin:12px 0 20px;align-items:end;flex-wrap:wrap}label{display:grid;gap:5px;font-size:12px;color:var(--muted)}select,button{font:inherit;border:1px solid var(--line);background:#fffcf6;padding:9px 15px;color:var(--ink);border-radius:5px}button{cursor:pointer}button:hover{border-color:var(--accent)}.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:13px}.kpi{padding:16px;background:#fffcf6;border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px}.kpi small{color:var(--muted)}.value{font-size:23px;font-weight:600;letter-spacing:-.6px;margin-top:5px;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:22px}.panel{background:#fffcf6;border:1px solid var(--line);border-radius:7px;padding:20px;min-width:0}.bars{display:grid;gap:11px}.barrow{display:grid;grid-template-columns:140px 1fr 90px;align-items:center;gap:10px;font-size:12px}.track{height:12px;background:#eee8dd;border-radius:3px;overflow:hidden}.fill{height:100%;background:var(--green)}#trend{width:100%;height:225px}svg text{fill:var(--muted);font:11px Arial}.wide{grid-column:1/-1}table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}.scroll{overflow:auto;max-height:330px}tbody tr[data-product]{cursor:pointer}tbody tr[data-product]:hover{background:#f1ebe0}footer{margin:23px 0;font-size:12px;color:var(--muted)}#empty{padding:20px} .note{font-size:12px;margin-top:12px} @media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.wide{grid-column:auto}main{padding:18px}.owner{display:none}}@media(max-width:500px){.kpis{grid-template-columns:repeat(2,1fr)}.barrow{grid-template-columns:90px 1fr 65px}}
+</style></head><body><main>
+<header><div><h1>MarginScope</h1><p>Retail sales, return patterns and profit margin</p></div><div class="owner">Shubho Sarkar<br>Roll No. 2500320101149</div></header>
+<div class="filters"><label>Region<select id="region" aria-label="Region"></select></label><label>Category<select id="category" aria-label="Category"></select></label><label>Year<select id="year" aria-label="Year"></select></label><label>Order cohort<select id="cohort" aria-label="Order cohort"><option value="">All orders</option><option value="Y">Returned orders</option><option value="N">Other orders</option></select></label><button id="reset">Reset filters</button></div>
+<section class="kpis" id="kpis"></section>
+<div class="grid"><section class="panel"><h2>Monthly sales</h2><svg id="trend" viewBox="0 0 650 225" role="img" aria-label="Monthly sales trend"></svg><p class="note" id="period"></p></section><section class="panel"><h2>Regional return rate</h2><div id="regions" class="bars"></div><p class="note">Returned orders / all orders in the selected cohort.</p></section>
+<section class="panel"><h2>Top 10 products by sales</h2><p class="note">Select a product to inspect its orders below.</p><div class="scroll"><table><thead><tr><th>Product</th><th>Sales</th><th>Margin</th><th>Return rate</th></tr></thead><tbody id="products"></tbody></table></div></section><section class="panel"><h2>Category profit margin</h2><div id="margins" class="bars"></div><p class="note">Total profit / total sales. Weighted by sales value.</p></section>
+<section class="panel wide"><h2 id="detailTitle">Order detail</h2><button id="clearDetail" hidden>Clear product selection</button><div class="scroll"><table><thead><tr><th>Order</th><th>Date</th><th>Region</th><th>Category / product</th><th>Sales</th><th>Profit</th><th>Returned</th></tr></thead><tbody id="details"></tbody></table></div><p class="note" id="detailCount"></p></section></div>
+<footer>Synthetic Kaggle retail dataset. Returned-order sales are the source sales values of flagged orders. Refund amounts and net realised revenue require separate data. Amounts are shown in source currency units.</footer></main>
+<script>
+const rows=__DATA__;
+const el=id=>document.getElementById(id);
+const number=value=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}).format(value);
+const percent=value=>(Number.isFinite(value)?value:0).toFixed(2)+'%';
+const escapeText=text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let selectedProduct='';
+function aggregate(data,key){
+ const groups=new Map();
+ for(const row of data){const name=key(row);if(!groups.has(name))groups.set(name,{name,sales:0,profit:0,orders:0,returns:0});const item=groups.get(name);item.sales+=row.sales_amount;item.profit+=row.profit||0;item.orders++;item.returns+=row.return_flag==='Y'?1:0;}
+ return [...groups.values()];
+}
+for(const [id,key] of [['region','region'],['category','product_category'],['year','year']]){
+ const values=[...new Set(rows.map(r=>key==='year'?r.order_date.slice(0,4):r[key]))].sort();
+ el(id).innerHTML='<option value="">All '+id+'s</option>'+values.map(v=>'<option value="'+escapeText(v)+'">'+escapeText(v)+'</option>').join('');
+}
+function bars(id,groups,rate){
+ groups.sort((a,b)=>rate(b)-rate(a));
+ el(id).innerHTML=groups.map(g=>'<div class="barrow"><span>'+escapeText(g.name)+'</span><div class="track"><div class="fill" style="width:'+Math.max(0,Math.min(100,rate(g)))+'%"></div></div><strong>'+percent(rate(g))+'</strong></div>').join('')||'<p>No orders match these filters.</p>';
+}
+function trend(data){
+ const months=aggregate(data,r=>r.order_date.slice(0,7)).sort((a,b)=>a.name.localeCompare(b.name));
+ if(!months.length){el('trend').innerHTML='<text x="25" y="90">No orders match these filters.</text>';el('period').textContent='';return;}
+ const max=Math.max(...months.map(m=>m.sales),1),x=i=>65+i*565/Math.max(1,months.length-1),y=v=>180-v/max*150;
+ const points=months.map((m,i)=>x(i)+','+y(m.sales)).join(' ');
+ let svg='';for(let i=0;i<4;i++){const v=i*max/3;svg+='<line x1="65" y1="'+y(v)+'" x2="630" y2="'+y(v)+'" stroke="#e6dfd3"/><text x="4" y="'+(y(v)+4)+'">'+number(v/1000000)+'m</text>';}
+ svg+='<polyline points="'+points+'" fill="none" stroke="#965737" stroke-width="2.5"/>';
+ for(const i of [...new Set([0,Math.floor((months.length-1)/2),months.length-1])])svg+='<text x="'+x(i)+'" y="209" text-anchor="middle">'+months[i].name+'</text>';
+ el('trend').innerHTML=svg;el('period').textContent=months.length+' active months | '+months[0].name+' to '+months.at(-1).name;
+}
+function render(){
+ const region=el('region').value,category=el('category').value,year=el('year').value,cohort=el('cohort').value;
+ const data=rows.filter(r=>(!region||r.region===region)&&(!category||r.product_category===category)&&(!year||r.order_date.startsWith(year))&&(!cohort||r.return_flag===cohort));
+ const totals=aggregate(data,()=> 'all')[0]||{orders:0,sales:0,profit:0,returns:0};
+ const metrics=[['Total sales',number(totals.sales)],['Total profit',number(totals.profit)],['Orders',number(totals.orders)],['Profit margin',percent(totals.profit/totals.sales*100)],['Returned orders',number(totals.returns)],['Return rate',percent(totals.returns/totals.orders*100)]];
+ el('kpis').innerHTML=metrics.map(([label,value])=>'<div class="kpi"><small>'+label+'</small><div class="value">'+value+'</div></div>').join('');
+ trend(data);bars('regions',aggregate(data,r=>r.region),g=>g.returns/g.orders*100);bars('margins',aggregate(data,r=>r.product_category),g=>g.profit/g.sales*100);
+ const products=aggregate(data,r=>r.product_category+' | '+r.product_name).sort((a,b)=>b.sales-a.sales||a.name.localeCompare(b.name)).slice(0,10);
+ el('products').innerHTML=products.map(g=>'<tr data-product="'+escapeText(g.name)+'"><td>'+escapeText(g.name)+'</td><td>'+number(g.sales)+'</td><td>'+percent(g.profit/g.sales*100)+'</td><td>'+percent(g.returns/g.orders*100)+'</td></tr>').join('');
+ const detail=data.filter(r=>!selectedProduct||r.product_category+' | '+r.product_name===selectedProduct);
+ el('detailTitle').textContent=selectedProduct||'Order detail';el('clearDetail').hidden=!selectedProduct;
+ el('details').innerHTML=detail.slice(0,100).map(r=>'<tr>'+[r.order_id,r.order_date,r.region,r.product_category+' / '+r.product_name,number(r.sales_amount),number(r.profit),r.return_flag].map(v=>'<td>'+escapeText(v)+'</td>').join('')+'</tr>').join('');
+ el('detailCount').textContent='Showing '+Math.min(100,detail.length)+' of '+detail.length+' matching orders';
+ document.querySelectorAll('[data-product]').forEach(row=>row.addEventListener('click',()=>{selectedProduct=row.dataset.product;render();el('detailTitle').scrollIntoView({behavior:'smooth'});}));
+}
+['region','category','year','cohort'].forEach(id=>el(id).addEventListener('change',()=>{selectedProduct='';render();}));
+el('reset').addEventListener('click',()=>{for(const id of ['region','category','year','cohort'])el(id).value='';selectedProduct='';render();});
+el('clearDetail').addEventListener('click',()=>{selectedProduct='';render();});render();
+</script></body></html>

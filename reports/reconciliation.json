@@ -1,0 +1,12 @@
+{
+  "status": "PENDING",
+  "accepted_source_sales": 231163547.02,
+  "raw_row_count": 4310,
+  "clean_row_count": 4066,
+  "oracle": {
+    "status": "PENDING"
+  },
+  "power_bi": {
+    "status": "PENDING"
+  }
+}

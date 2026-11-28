@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "row_count": 4066,
+  "distinct_orders": 4066,
+  "total_sales": 231163547.02,
+  "accepted_source_sales": 231163547.02,
+  "raw_row_count": 4310,
+  "total_profit": 42763505.14,
+  "units_sold": 22373,
+  "checks": {
+    "accepted_orders_match_source_sales": true,
+    "source_sales_matches_clean_total": true,
+    "row_count_matches_quality_report": true,
+    "sales_matches_quality_report": true,
+    "profit_matches_quality_report": true,
+    "order_ids_unique": true,
+    "positive_sales": true,
+    "positive_quantity": true,
+    "valid_dates": true,
+    "required_dimensions_present": true
+  },
+  "note": "CSV-only checks. Oracle and Power BI reconciliation must be completed after those systems are run."
+}

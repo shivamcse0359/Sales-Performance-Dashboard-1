@@ -1,0 +1,16 @@
+digraph Sales {
+ graph [bgcolor="white" ranksep=0.67 nodesep=0.42 pad=0.18]
+ node [shape=box style="rounded,filled" fillcolor="#eaf1f8" color="#96abc0" fontname="DejaVu Sans" fontsize=13 margin="0.22,0.15"]
+ edge [color="#53708f" fontcolor="#3e5770" fontname="DejaVu Sans" fontsize=11]
+ date [label="DIM_DATE\nPK date_key\nDate, year, quarter, month"]
+ product [label="DIM_PRODUCT\nPK product_key\nProduct ID, name, category"]
+ region [label="DIM_REGION\nPK region_key\nRegion name"]
+ customer [label="DIM_CUSTOMER\nPK customer_key\nCustomer ID and attributes"]
+ fact [label="FACT_SALES\nPK sales_key  |  Unique order_id\nDate, product, region and customer foreign keys\nQuantity, sales, profit and return flag" fillcolor="#173452" fontcolor=white color="#173452"]
+ {rank=same; date; product}
+ {rank=same; region; customer}
+ date -> fact [label="1 : many"]
+ product -> fact [label="1 : many"]
+ fact -> region [dir=back label="many : 1"]
+ fact -> customer [dir=back label="many : 1"]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "MarginScope",
+  "dataColors": [
+    "#965737",
+    "#416852",
+    "#b79657",
+    "#786754",
+    "#c2b49b"
+  ],
+  "background": "#F5F1E8",
+  "foreground": "#28231D",
+  "tableAccent": "#965737"
+}

@@ -1,0 +1,80 @@
+Source loaded: 4,310 rows x 21 columns
+order_id, order_date, customer_id, customer_name, age, gender, region, city, product_category, product_name, quantity, unit_price, discount_pct, sales_amount, profit, shipping_cost, payment_method, customer_satisfaction, return_flag, order_status, days_to_ship
+{
+  "source_rows": 4310,
+  "source_columns": 21,
+  "fully_empty_rows_removed": 30,
+  "missing_or_duplicate_order_rows_removed": 80,
+  "missing_core_metric_or_date_rows_removed": 108,
+  "invalid_quantity_rows_removed": 26,
+  "invalid_sales_or_price_rows_removed": 0,
+  "clean_rows": 4066,
+  "rows_removed_total": 244,
+  "clean_date_min": "2020-01-01",
+  "clean_date_max": "2024-12-30",
+  "total_sales": 231163547.02,
+  "total_profit": 42763505.14,
+  "total_orders": 4066,
+  "units_sold": 22373,
+  "remaining_nulls": {
+    "age": 121,
+    "discount_pct": 134,
+    "customer_satisfaction": 334,
+    "days_to_ship": 93
+  }
+}
+SQLite star schema loaded: /workspace/scratch/9eee3eae370c/work/shubho-retail/data/sales.db
+{
+  "total_sales": 231163547.02,
+  "total_profit": 42763505.14,
+  "total_orders": 4066,
+  "units_sold": 22373,
+  "top_region": "South",
+  "top_product": "Electronics - Laptop",
+  "best_month": "2024-08"
+}
+{
+  "status": "PASS",
+  "row_count": 4066,
+  "distinct_orders": 4066,
+  "total_sales": 231163547.02,
+  "accepted_source_sales": 231163547.02,
+  "raw_row_count": 4310,
+  "total_profit": 42763505.14,
+  "units_sold": 22373,
+  "checks": {
+    "accepted_orders_match_source_sales": true,
+    "source_sales_matches_clean_total": true,
+    "row_count_matches_quality_report": true,
+    "sales_matches_quality_report": true,
+    "profit_matches_quality_report": true,
+    "order_ids_unique": true,
+    "positive_sales": true,
+    "positive_quantity": true,
+    "valid_dates": true,
+    "required_dimensions_present": true
+  },
+  "note": "CSV-only checks. Oracle and Power BI reconciliation must be completed after those systems are run."
+}
+Open powerbi/MarginScope.pbip in Power BI Desktop and select Refresh.
+{
+  "orders": 4066,
+  "total_sales": 231163547.02,
+  "total_profit": 42763505.14,
+  "returned_orders": 590,
+  "return_rate_pct": 14.5106,
+  "returned_order_sales": 32254778.38,
+  "profit_margin_pct": 18.4992
+}
+{
+  "status": "PENDING",
+  "accepted_source_sales": 231163547.02,
+  "raw_row_count": 4310,
+  "clean_row_count": 4066,
+  "oracle": {
+    "status": "PENDING"
+  },
+  "power_bi": {
+    "status": "PENDING"
+  }
+}
