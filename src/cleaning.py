@@ -17,7 +17,19 @@ def clean_sales(raw: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     report["fully_empty_rows_removed"] = report["source_rows"] - int(len(df))
 
     # Parse mixed source date formats without inventing replacement dates.
-    df["order_date"] = pd.to_datetime(df["order_date"], format="mixed", errors="coerce", dayfirst=True)
+    source_dates = df["order_date"].astype("string").str.strip()
+    parsed_dates = pd.Series(pd.NaT, index=df.index, dtype="datetime64[ns]")
+    formats = [
+        (r"\d{4}-\d{2}-\d{2}", "%Y-%m-%d"),
+        (r"\d{1,2}/\d{1,2}/\d{4}", "%d/%m/%Y"),
+        (r"[A-Za-z]+ \d{1,2}, \d{4}", "%B %d, %Y"),
+    ]
+    for pattern, date_format in formats:
+        matched = source_dates.str.fullmatch(pattern, na=False)
+        parsed_dates.loc[matched] = pd.to_datetime(
+            source_dates.loc[matched], format=date_format, errors="coerce"
+        )
+    df["order_date"] = parsed_dates
     for col in ["quantity", "unit_price", "discount_pct", "sales_amount", "profit",
                 "shipping_cost", "age", "customer_satisfaction", "days_to_ship"]:
         if col in df.columns:

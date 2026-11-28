@@ -1,0 +1,137 @@
+name: Verify MarginScope in Oracle and Power BI Desktop
+on:
+  push:
+    branches: [verify-native]
+    paths: ['native/**', '.github/workflows/native-verification.yml']
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare reference CSV
+        run: |
+          pip install -r requirements.txt
+          curl -fsSL https://raw.githubusercontent.com/Nabamit/Retail_sales_Dataset_kaggle/main/retail_sales_dataset.csv -o data/raw/retail_sales_dataset.csv
+          python run.py
+          chmod 777 reports
+      - name: Start Oracle Database Free
+        run: |
+          docker run -d --name margin-db --shm-size=1g -e ORACLE_RANDOM_PASSWORD=yes -v "$GITHUB_WORKSPACE:/project" gvenzl/oracle-free:23-slim-faststart
+          for i in $(seq 1 100); do
+            if docker exec margin-db healthcheck.sh >/dev/null 2>&1; then exit 0; fi
+            sleep 5
+          done
+          docker logs margin-db
+          exit 1
+      - name: Execute schema, load, views and return analysis
+        run: |
+          set -eo pipefail
+          db_password="$(openssl rand -hex 12)"
+          echo "::add-mask::$db_password"
+          docker exec margin-db createAppUser margin "$db_password" FREEPDB1
+          docker exec -i -w /project margin-db sqlplus -s -L "margin/$db_password@localhost/FREEPDB1" <<'SQL' | tee reports/native_oracle_setup.log
+          WHENEVER SQLERROR EXIT SQL.SQLCODE
+          @oracle/01_schema.sql
+          @oracle/02_create_staging_table.sql
+          EXIT SUCCESS
+          SQL
+          docker exec -w /project margin-db sqlldr "margin/$db_password@localhost/FREEPDB1" control=oracle/sales_staging.ctl log=reports/oracle_loader.log bad=/tmp/margin-rejected.bad errors=0
+          docker exec -i -w /project margin-db sqlplus -s -L "margin/$db_password@localhost/FREEPDB1" <<'SQL' | tee reports/native_oracle_run.log
+          WHENEVER SQLERROR EXIT SQL.SQLCODE
+          SET LINESIZE 200
+          SET PAGESIZE 100
+          SELECT banner_full FROM v$version;
+          @oracle/07_run_after_staging.sql
+          @oracle/08_returns_analysis.sql
+          @native/oracle_exports.sql
+          EXIT SUCCESS
+          SQL
+          if grep -E '(^|[[:space:]])(ORA|SP2|PLS)-[0-9]+' reports/native_oracle_*.log; then exit 1; fi
+          python native/verify_results.py oracle
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: marginscope-oracle
+          path: |
+            reports/oracle_*.csv
+            reports/oracle_loader.log
+            reports/native_oracle_*.log
+            reports/native_oracle_verification.json
+  powerbi:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the reference Power BI project
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install pywinauto pbixray
+          curl.exe --fail --location https://raw.githubusercontent.com/Nabamit/Retail_sales_Dataset_kaggle/main/retail_sales_dataset.csv --output data/raw/retail_sales_dataset.csv
+          python run.py
+          if ($LASTEXITCODE) { throw 'Reference project build failed' }
+      - name: Install Microsoft Power BI Desktop
+        shell: pwsh
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'PowerBI.exe'
+          curl.exe --fail --location --retry 2 'https://download.microsoft.com/download/8/8/0/880BCA75-79DD-466A-927D-1ABF1F5454B0/PBIDesktopSetup-2026-11_x64.exe' --output $setup
+          if ($LASTEXITCODE -or (Get-FileHash $setup -Algorithm SHA256).Hash -ne '89ACE9881D43A350E205C93DA9681A8211A521B2CCD63211E1BAF6020EFDCB85') { throw 'Installer download or checksum failed' }
+          $result = Start-Process -FilePath $setup -ArgumentList '-quiet','-norestart','ACCEPT_EULA=1' -Wait -PassThru
+          if ($result.ExitCode -notin 0,3010) { throw "Power BI setup exit $($result.ExitCode)" }
+      - name: Run native Desktop, evaluate DAX and save PBIX
+        shell: pwsh
+        run: |
+          python native/export_desktop.py
+          if ($LASTEXITCODE) { throw 'Desktop export failed' }
+          python native/verify_results.py powerbi
+          if ($LASTEXITCODE) { throw 'PBIX verification failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: marginscope-powerbi
+          path: |
+            powerbi/MarginScope.pbix
+            reports/powerbi_*.csv
+            reports/native_*.png
+            reports/native_powerbi_verification.json
+  publish:
+    needs: [oracle, powerbi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: verify-native
+      - uses: actions/download-artifact@v4
+        with:
+          name: marginscope-oracle
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: marginscope-powerbi
+          path: .
+      - name: Check combined reconciliation
+        run: |
+          pip install -r requirements.txt
+          curl -fsSL https://raw.githubusercontent.com/Nabamit/Retail_sales_Dataset_kaggle/main/retail_sales_dataset.csv -o data/raw/retail_sales_dataset.csv
+          python src/02_clean_data.py
+          python src/05_validate_outputs.py
+          python src/07_reconcile.py
+          python -c "import json; assert json.load(open('reports/reconciliation.json'))['status']=='PASS'"
+      - name: Save verified outputs
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add powerbi/MarginScope.pbix reports
+          git commit -m 'Save native Oracle and Power BI verified outputs'
+          git push origin HEAD:verify-native

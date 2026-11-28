@@ -1,0 +1,14 @@
+{
+  "system": "oracle",
+  "status": "PASS",
+  "checks": {
+    "row_count": true,
+    "total_sales": true,
+    "monthly_keys": true,
+    "monthly_values": true,
+    "oracle_return_regions.csv_keys": true,
+    "oracle_return_regions.csv_values": true,
+    "oracle_return_categories.csv_keys": true,
+    "oracle_return_categories.csv_values": true
+  }
+}
