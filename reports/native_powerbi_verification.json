@@ -1,0 +1,13 @@
+{
+  "system": "powerbi",
+  "status": "PASS",
+  "checks": {
+    "saved_pbix_rows": true,
+    "saved_pbix_sales": true,
+    "saved_pbix_returns": true,
+    "powerbi_all": true,
+    "powerbi_south": true,
+    "powerbi_combined": true,
+    "powerbi_returned": true
+  }
+}

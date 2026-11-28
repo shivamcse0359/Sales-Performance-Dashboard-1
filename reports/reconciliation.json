@@ -1,12 +1,26 @@
 {
-  "status": "PENDING",
+  "status": "PASS",
   "accepted_source_sales": 231163547.02,
   "raw_row_count": 4310,
   "clean_row_count": 4066,
   "oracle": {
-    "status": "PENDING"
+    "row_count": 4066,
+    "total_sales": 231163547.02,
+    "variance_pct": 0.0,
+    "row_count_matches": true,
+    "sales_within_0_1_pct": true,
+    "monthly_matches": true,
+    "top_10_matches": true,
+    "status": "PASS"
   },
   "power_bi": {
-    "status": "PENDING"
+    "row_count": 4066,
+    "total_sales": 231163547.02,
+    "variance_pct": 0.0,
+    "row_count_matches": true,
+    "sales_within_0_1_pct": true,
+    "monthly_matches": true,
+    "top_10_matches": true,
+    "status": "PASS"
   }
 }
