@@ -1,0 +1,2 @@
+EVALUATE
+ROW("orders", [Total Orders], "sales", [Total Sales], "profit", [Total Profit], "returns", [Returned Orders], "return_rate", [Return Rate %], "margin", [Profit Margin %])

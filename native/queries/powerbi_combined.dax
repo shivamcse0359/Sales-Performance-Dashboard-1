@@ -1,0 +1,2 @@
+EVALUATE
+CALCULATETABLE(ROW("orders", [Total Orders], "sales", [Total Sales], "profit", [Total Profit], "returns", [Returned Orders], "return_rate", [Return Rate %], "margin", [Profit Margin %]), 'Dim Region'[region_name] = "South", 'Dim Product'[category] = "Electronics", 'Dim Date'[year] = 2024)

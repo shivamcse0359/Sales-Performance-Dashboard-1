@@ -1,0 +1,14 @@
+EVALUATE
+VAR Monthly =
+    SUMMARIZECOLUMNS('Dim Date'[month], "Sales", [Total Sales])
+VAR Products =
+    SUMMARIZECOLUMNS('Dim Product'[category], 'Dim Product'[product_name], "Sales", [Total Sales])
+VAR TopProducts =
+    TOPN(10, Products, [Sales], DESC, 'Dim Product'[category], ASC, 'Dim Product'[product_name], ASC)
+RETURN
+    UNION(
+        ROW("check", "total", "key1", "", "key2", "", "row_count", [Fact Rows], "total_sales", [Total Sales]),
+        SELECTCOLUMNS(Monthly, "check", "month", "key1", 'Dim Date'[month], "key2", "", "row_count", BLANK(), "total_sales", [Sales]),
+        SELECTCOLUMNS(TopProducts, "check", "product", "key1", 'Dim Product'[category], "key2", 'Dim Product'[product_name], "row_count", BLANK(), "total_sales", [Sales])
+    )
+ORDER BY [check], [key1], [key2]
