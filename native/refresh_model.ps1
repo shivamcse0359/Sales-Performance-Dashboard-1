@@ -28,10 +28,19 @@ foreach ($port in $ports) {
                     $command = $connection.CreateCommand()
                     $command.CommandText = Get-Content $file.FullName -Raw
                     $reader = $command.ExecuteReader()
-                    $table = New-Object System.Data.DataTable
-                    $table.Load($reader)
-                    $table | Export-Csv -NoTypeInformation -Encoding UTF8 -Path (Join-Path 'reports' ($file.BaseName + '.csv'))
-                    Write-Output "DAX evaluated $($file.Name) with $($table.Rows.Count) rows"
+                    $rows = New-Object 'System.Collections.Generic.List[object]'
+                    while ($reader.Read()) {
+                        $record = [ordered]@{}
+                        for ($index = 0; $index -lt $reader.FieldCount; $index++) {
+                            $value = $reader.GetValue($index)
+                            if ($value -is [System.DBNull]) { $value = '' }
+                            $record[$reader.GetName($index)] = $value
+                        }
+                        $rows.Add([pscustomobject]$record)
+                    }
+                    $reader.Close()
+                    $rows | Export-Csv -NoTypeInformation -Encoding UTF8 -Path (Join-Path 'reports' ($file.BaseName + '.csv'))
+                    Write-Output "DAX evaluated $($file.Name) with $($rows.Count) rows"
                 }
             } finally { $connection.Close() }
             $found = $true

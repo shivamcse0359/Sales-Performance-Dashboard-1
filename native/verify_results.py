@@ -38,7 +38,7 @@ def main(system):
         for name,filtered in [('powerbi_all',data),('powerbi_south',data[data.region.eq('South')]),('powerbi_combined',data[data.region.eq('South') & data.product_category.eq('Electronics') & data.order_date.str.startswith('2024')]),('powerbi_returned',data[data.return_flag.eq('Y')])]:
             row=read(name+'.csv').iloc[0]
             expected={'orders':len(filtered),'sales':filtered.sales_amount.sum(),'profit':filtered.profit.sum(),'returns':int(filtered.return_flag.eq('Y').sum()),'return_rate':filtered.return_flag.eq('Y').mean(),'margin':filtered.profit.sum()/filtered.sales_amount.sum()}
-            checks[name]=all(near(row[key],val) for key,val in expected.items())
+            checks[name]=all(abs(float(row[key])-float(val)) <= (1e-9 if key in ('return_rate','margin') else 0.01) for key,val in expected.items())
     result={'system':system,'status':'PASS' if all(checks.values()) else 'FAIL','checks':checks}
     (REPORTS/f'native_{system}_verification.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result,indent=2))
