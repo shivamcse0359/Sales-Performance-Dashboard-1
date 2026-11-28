@@ -101,7 +101,7 @@ jobs:
           path: |
             powerbi/MarginScope.pbix
             reports/powerbi_*.csv
-            reports/native_powerbi.png
+            reports/native_*.png
             reports/native_powerbi_verification.json
   publish:
     needs: [oracle, powerbi]

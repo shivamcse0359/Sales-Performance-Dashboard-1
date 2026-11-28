@@ -67,6 +67,8 @@ for comb in save.descendants(control_type="ComboBox"):
         hit=next((v for v in choices if ".pbix" in v.window_text().lower()),None)
         if hit:
             hit.select()
+            try: comb.collapse()
+            except Exception: pass
             break
         comb.collapse()
     except Exception:pass
@@ -75,9 +77,15 @@ edit=next((ed for ed in edits if ed.element_info.automation_id in ("1001","FileN
 if edit is None:
     observe();raise RuntimeError("File-name edit control unavailable")
 edit.set_edit_text(str(out))
-button=named(save,{"save"},{"Button"})
-if button is None:raise RuntimeError("No Save control")
-click(button)
+time.sleep(2)
+save.capture_as_image().save(str(root/"reports/native_save_dialog.png"))
+try:
+    button=wait_for(lambda:named(save,{"save","&save"},{"Button","SplitButton"}),8,"enabled Save control")
+    click(button)
+except RuntimeError:
+    observe()
+    save.set_focus()
+    keyboard.send_keys("%s")
 wait_for(lambda:out.is_file() and zipfile.is_zipfile(out),80,"a native PBIX container")
 with zipfile.ZipFile(out) as z:
     assert "DataModel" in z.namelist() and z.getinfo("DataModel").file_size>0
